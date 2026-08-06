@@ -3,156 +3,248 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI 工作站 - 提示詞庫</title>
+    <title>AI 工作站 | 提示詞庫</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            950: '#0A1626',
+                            900: '#0F2138',
+                            800: '#16324F',
+                            700: '#1F4468'
+                        },
+                        paper: {
+                            DEFAULT: '#F7F5F0',
+                            card: '#FFFDF9'
+                        },
+                        brass: {
+                            DEFAULT: '#AD8A52',
+                            light: '#D9C7A3',
+                            dark: '#8A6C3C',
+                            50: '#FAF6EE'
+                        },
+                        ink: '#20242C',
+                        slate2: '#69707D',
+                        hairline: '#E4E0D6'
+                    },
+                    fontFamily: {
+                        display: ['"Fraunces"', 'ui-serif', 'Georgia', 'serif'],
+                        body: ['"Inter"', '-apple-system', 'sans-serif'],
+                        label: ['"IBM Plex Mono"', 'ui-monospace', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- PapaParse for parsing Google Sheet CSV -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Microsoft JhengHei", sans-serif;
-            background-color: #f4f5f9;
+            background-color: #F7F5F0;
+            background-image:
+                linear-gradient(rgba(10, 22, 38, 0.015) 1px, transparent 1px);
+            background-size: 100% 3px;
         }
+
+        .font-display { font-family: 'Fraunces', ui-serif, Georgia, serif; }
+        .font-label { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+
         /* Custom Scrollbar for prompt content preview */
         .custom-scrollbar::-webkit-scrollbar {
-            width: 5px;
+            width: 4px;
         }
         .custom-scrollbar::-webkit-scrollbar-track {
-            background: #f1f1f1;
-            border-radius: 4px;
+            background: transparent;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
+            background: #D9C7A3;
             border-radius: 4px;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
+            background: #AD8A52;
         }
-        /* Gradient top line on cards */
-        .card-top-line {
-            height: 3px;
-            background: linear-gradient(90deg, #ec4899 0%, #a855f7 50%, #6366f1 100%);
+
+        /* Case-file left rule, signature element for each card */
+        .card-file-edge {
+            width: 3px;
+            background: linear-gradient(180deg, #AD8A52 0%, #D9C7A3 100%);
         }
+
+        /* Letterhead double rule under masthead */
+        .letterhead-rule {
+            height: 1px;
+            background: linear-gradient(90deg, transparent 0%, #AD8A52 12%, #AD8A52 88%, transparent 100%);
+        }
+
+        .tab-underline {
+            position: relative;
+        }
+        .tab-underline.active::after {
+            content: '';
+            position: absolute;
+            left: 0; right: 0; bottom: -1px;
+            height: 2px;
+            background: #AD8A52;
+        }
+
+        .filter-pill.active {
+            background: #0F2138;
+            color: #F7F5F0;
+            border-color: #0F2138;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .card-enter { animation: fadeInUp 0.35s ease both; }
     </style>
 </head>
-<body class="text-gray-800 min-h-screen pb-12">
+<body class="text-ink min-h-screen pb-16">
 
-    <!-- Top Header -->
-    <header class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-4">
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <!-- Logo Title -->
-            <div class="flex items-center space-x-3">
-                <span class="text-2xl">🚀</span>
-                <h1 class="text-2xl font-extrabold tracking-tight text-gray-900">AI 工作站</h1>
+    <!-- Masthead -->
+    <header class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-5">
+        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+            <!-- Emblem + Firm Name -->
+            <div class="flex items-center gap-4">
+                <div class="w-11 h-11 border border-navy-900 flex items-center justify-center flex-shrink-0">
+                    <span class="font-display text-lg text-navy-900">A</span>
+                </div>
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-display font-semibold tracking-tight text-navy-950">AI 工作站</h1>
+                    <p class="font-label text-[11px] tracking-[0.25em] text-brass-dark uppercase mt-0.5">Prompt Library · 提示詞庫</p>
+                </div>
             </div>
 
-            <!-- Top Navigation Tabs -->
-            <div class="bg-gray-200/80 p-1.5 rounded-2xl flex flex-wrap gap-1 items-center text-sm font-medium">
-                <button class="bg-indigo-600 text-white px-4 py-2 rounded-xl shadow-sm flex items-center gap-2 transition-all">
-                    <i class="fa-solid fa-folder-closed text-xs"></i>
+            <!-- Top Navigation Tabs — editorial underline style -->
+            <div class="flex gap-6 text-sm font-medium border-b border-hairline md:border-none">
+                <button class="tab-underline active pb-2 md:pb-0 text-navy-950 flex items-center gap-2">
+                    <i class="fa-solid fa-folder-closed text-xs text-brass"></i>
                     <span>單項提示詞</span>
                 </button>
-                <button class="text-gray-600 hover:text-gray-900 px-4 py-2 rounded-xl flex items-center gap-2 transition-all">
-                    <i class="fa-solid fa-bolt text-xs text-amber-500"></i>
+                <button class="tab-underline pb-2 md:pb-0 text-slate2 hover:text-navy-950 transition-colors flex items-center gap-2">
+                    <i class="fa-solid fa-bolt text-xs text-brass"></i>
                     <span>流程提示詞</span>
                 </button>
-                <button class="text-gray-600 hover:text-gray-900 px-4 py-2 rounded-xl flex items-center gap-2 transition-all">
-                    <i class="fa-solid fa-folder text-xs"></i>
+                <button class="tab-underline pb-2 md:pb-0 text-slate2 hover:text-navy-950 transition-colors flex items-center gap-2">
+                    <i class="fa-solid fa-folder text-xs text-brass"></i>
                     <span>工作流檔案</span>
                 </button>
             </div>
         </div>
     </header>
 
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+    <!-- Letterhead rule -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="letterhead-rule"></div>
+    </div>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 mt-8">
 
         <!-- Search Input Bar -->
         <div class="relative">
-            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400">
-                <i class="fa-solid fa-magnifying-glass"></i>
+            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate2">
+                <i class="fa-solid fa-magnifying-glass text-sm"></i>
             </div>
             <input type="text" id="searchInput" 
                 placeholder="搜尋提示詞名稱、任務或內容關鍵字..." 
-                class="w-full pl-11 pr-4 py-3.5 bg-white border border-gray-200/80 rounded-2xl shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm placeholder-gray-400 transition-all">
+                class="w-full pl-11 pr-4 py-3.5 bg-paper-card border border-hairline focus:outline-none focus:ring-1 focus:ring-brass focus:border-brass text-sm placeholder-slate2/70 transition-all">
         </div>
 
         <!-- Filter Categories Card -->
-        <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm space-y-4">
+        <div class="bg-paper-card border border-hairline p-5 space-y-4">
             <!-- Row 1: 主軸 (Main Category) -->
             <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-sm">
-                <span class="w-16 font-medium text-gray-500 flex-shrink-0">主軸</span>
+                <span class="w-16 font-label text-[11px] tracking-widest uppercase text-slate2 flex-shrink-0">主軸</span>
                 <div class="flex flex-wrap gap-2" id="filterCategory">
-                    <button data-value="ALL" class="filter-btn active bg-purple-50 text-purple-700 border border-purple-300 font-semibold px-3 py-1 rounded-full text-xs transition-all">全部</button>
-                    <button data-value="寫作" class="filter-btn bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-200 px-3 py-1 rounded-full text-xs transition-all">寫作</button>
-                    <button data-value="心智" class="filter-btn bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-200 px-3 py-1 rounded-full text-xs transition-all">心智</button>
-                    <button data-value="示範" class="filter-btn bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-200 px-3 py-1 rounded-full text-xs transition-all">示範</button>
-                    <button data-value="校正" class="filter-btn bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-200 px-3 py-1 rounded-full text-xs transition-all">校正</button>
-                    <button data-value="秘訣" class="filter-btn bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-200 px-3 py-1 rounded-full text-xs transition-all">秘訣</button>
-                    <button data-value="程式" class="filter-btn bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-200 px-3 py-1 rounded-full text-xs transition-all">程式</button>
-                    <button data-value="筆記" class="filter-btn bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-200 px-3 py-1 rounded-full text-xs transition-all">筆記</button>
-                    <button data-value="貼文" class="filter-btn bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-200 px-3 py-1 rounded-full text-xs transition-all">貼文</button>
-                    <button data-value="整理" class="filter-btn bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-200 px-3 py-1 rounded-full text-xs transition-all">整理</button>
-                    <button data-value="簡報" class="filter-btn bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-200 px-3 py-1 rounded-full text-xs transition-all">簡報</button>
+                    <button data-value="ALL" class="filter-btn filter-pill active bg-navy-950 text-paper border border-navy-950 px-3 py-1 text-xs transition-all">全部</button>
+                    <button data-value="寫作" class="filter-btn filter-pill bg-transparent hover:border-navy-900 text-slate2 border border-hairline px-3 py-1 text-xs transition-all">寫作</button>
+                    <button data-value="心智" class="filter-btn filter-pill bg-transparent hover:border-navy-900 text-slate2 border border-hairline px-3 py-1 text-xs transition-all">心智</button>
+                    <button data-value="示範" class="filter-btn filter-pill bg-transparent hover:border-navy-900 text-slate2 border border-hairline px-3 py-1 text-xs transition-all">示範</button>
+                    <button data-value="校正" class="filter-btn filter-pill bg-transparent hover:border-navy-900 text-slate2 border border-hairline px-3 py-1 text-xs transition-all">校正</button>
+                    <button data-value="秘訣" class="filter-btn filter-pill bg-transparent hover:border-navy-900 text-slate2 border border-hairline px-3 py-1 text-xs transition-all">秘訣</button>
+                    <button data-value="程式" class="filter-btn filter-pill bg-transparent hover:border-navy-900 text-slate2 border border-hairline px-3 py-1 text-xs transition-all">程式</button>
+                    <button data-value="筆記" class="filter-btn filter-pill bg-transparent hover:border-navy-900 text-slate2 border border-hairline px-3 py-1 text-xs transition-all">筆記</button>
+                    <button data-value="貼文" class="filter-btn filter-pill bg-transparent hover:border-navy-900 text-slate2 border border-hairline px-3 py-1 text-xs transition-all">貼文</button>
+                    <button data-value="整理" class="filter-btn filter-pill bg-transparent hover:border-navy-900 text-slate2 border border-hairline px-3 py-1 text-xs transition-all">整理</button>
+                    <button data-value="簡報" class="filter-btn filter-pill bg-transparent hover:border-navy-900 text-slate2 border border-hairline px-3 py-1 text-xs transition-all">簡報</button>
                 </div>
             </div>
 
             <!-- Row 2: 模式 (Mode) -->
             <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-sm">
-                <span class="w-16 font-medium text-gray-500 flex-shrink-0">模式</span>
+                <span class="w-16 font-label text-[11px] tracking-widest uppercase text-slate2 flex-shrink-0">模式</span>
                 <div class="flex flex-wrap gap-2" id="filterMode">
-                    <button data-value="ALL" class="filter-btn active bg-purple-50 text-purple-700 border border-purple-300 font-semibold px-3 py-1 rounded-full text-xs transition-all">全部</button>
-                    <button data-value="AI 助理" class="filter-btn bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-200 px-3 py-1 rounded-full text-xs transition-all">AI 助理</button>
-                    <button data-value="AI 協做" class="filter-btn bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-200 px-3 py-1 rounded-full text-xs transition-all">AI 協做</button>
-                    <button data-value="AI 協思" class="filter-btn bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-200 px-3 py-1 rounded-full text-xs transition-all">AI 協思</button>
+                    <button data-value="ALL" class="filter-btn filter-pill active bg-navy-950 text-paper border border-navy-950 px-3 py-1 text-xs transition-all">全部</button>
+                    <button data-value="AI 助理" class="filter-btn filter-pill bg-transparent hover:border-navy-900 text-slate2 border border-hairline px-3 py-1 text-xs transition-all">AI 助理</button>
+                    <button data-value="AI 協做" class="filter-btn filter-pill bg-transparent hover:border-navy-900 text-slate2 border border-hairline px-3 py-1 text-xs transition-all">AI 協做</button>
+                    <button data-value="AI 協思" class="filter-btn filter-pill bg-transparent hover:border-navy-900 text-slate2 border border-hairline px-3 py-1 text-xs transition-all">AI 協思</button>
                 </div>
             </div>
 
             <!-- Row 3: AI工具 (AI Tool) -->
             <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-sm">
-                <span class="w-16 font-medium text-gray-500 flex-shrink-0">AI工具</span>
+                <span class="w-16 font-label text-[11px] tracking-widest uppercase text-slate2 flex-shrink-0">AI工具</span>
                 <div class="flex flex-wrap gap-2" id="filterTool">
-                    <button data-value="ALL" class="filter-btn active bg-purple-50 text-purple-700 border border-purple-300 font-semibold px-3 py-1 rounded-full text-xs transition-all">全部</button>
-                    <button data-value="ChatGPT" class="filter-btn bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-200 px-3 py-1 rounded-full text-xs transition-all">ChatGPT</button>
-                    <button data-value="Gemini Canvas" class="filter-btn bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-200 px-3 py-1 rounded-full text-xs transition-all">Gemini Canvas</button>
-                    <button data-value="NotebookLM" class="filter-btn bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-200 px-3 py-1 rounded-full text-xs transition-all">NotebookLM</button>
-                    <button data-value="Gemini AI" class="filter-btn bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-200 px-3 py-1 rounded-full text-xs transition-all">Gemini AI</button>
-                    <button data-value="Claude AI" class="filter-btn bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-200 px-3 py-1 rounded-full text-xs transition-all">Claude AI</button>
+                    <button data-value="ALL" class="filter-btn filter-pill active bg-navy-950 text-paper border border-navy-950 px-3 py-1 text-xs transition-all">全部</button>
+                    <button data-value="ChatGPT" class="filter-btn filter-pill bg-transparent hover:border-navy-900 text-slate2 border border-hairline px-3 py-1 text-xs transition-all">ChatGPT</button>
+                    <button data-value="Gemini Canvas" class="filter-btn filter-pill bg-transparent hover:border-navy-900 text-slate2 border border-hairline px-3 py-1 text-xs transition-all">Gemini Canvas</button>
+                    <button data-value="NotebookLM" class="filter-btn filter-pill bg-transparent hover:border-navy-900 text-slate2 border border-hairline px-3 py-1 text-xs transition-all">NotebookLM</button>
+                    <button data-value="Gemini AI" class="filter-btn filter-pill bg-transparent hover:border-navy-900 text-slate2 border border-hairline px-3 py-1 text-xs transition-all">Gemini AI</button>
+                    <button data-value="Claude AI" class="filter-btn filter-pill bg-transparent hover:border-navy-900 text-slate2 border border-hairline px-3 py-1 text-xs transition-all">Claude AI</button>
                 </div>
             </div>
         </div>
 
-        <!-- Result Stats & Loading Bar -->
-        <div class="flex items-center justify-between pt-2">
-            <div class="text-sm font-semibold text-gray-500" id="promptCount">
-                共 <span id="countNum" class="text-indigo-600 font-bold">0</span> 個提示詞
+        <!-- Result Stats & Sync Status -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 pb-1 border-b border-hairline">
+            <div class="font-display text-sm text-navy-950" id="promptCount">
+                共 <span id="countNum" class="text-lg font-semibold text-brass-dark">0</span> 個提示詞
             </div>
-            <div id="dataStatus" class="text-xs text-gray-400 flex items-center gap-1">
-                <i class="fa-solid fa-circle-notch fa-spin"></i> 載入 Google Sheet 資料中...
+            <div class="flex items-center gap-3">
+                <div id="dataStatus" class="font-label text-[11px] tracking-wide text-slate2 flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-notch fa-spin"></i> 載入 Google 試算表資料中...
+                </div>
+                <button id="syncNowBtn" title="立即同步 Google 試算表"
+                    class="w-7 h-7 flex items-center justify-center border border-hairline text-slate2 hover:text-brass-dark hover:border-brass transition-all">
+                    <i class="fa-solid fa-rotate text-xs"></i>
+                </button>
             </div>
         </div>
 
         <!-- Prompt Cards Grid Container -->
-        <div id="cardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div id="cardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 pt-2">
             <!-- Dynamic Prompt Cards rendered here -->
         </div>
 
     </main>
 
     <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-6 right-6 bg-gray-900 text-white text-sm font-medium px-5 py-3 rounded-xl shadow-2xl transition-all opacity-0 translate-y-4 pointer-events-none flex items-center gap-2 z-50">
-        <i class="fa-solid fa-circle-check text-green-400"></i>
+    <div id="toast" class="fixed bottom-6 right-6 bg-navy-950 text-paper text-sm font-medium px-5 py-3 shadow-2xl transition-all opacity-0 translate-y-4 pointer-events-none flex items-center gap-2 z-50 border-l-2 border-brass">
+        <i class="fa-solid fa-circle-check text-brass-light"></i>
         <span id="toastMsg">Prompt 已複製到剪貼簿！</span>
     </div>
 
     <script>
         // Target Google Sheet CSV Export URL (gid=1480282197)
-        const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1QgcgvB01L3O2J7dT8lVpojLfAogAO_1RRoVvG2X_CoM/export?format=csv&gid=1480282197";
-        const GOOGLE_SHEET_EDIT_URL = "https://docs.google.com/spreadsheets/d/1QgcgvB01L3O2J7dT8lVpojLfAogAO_1RRoVvG2X_CoM/edit?gid=1480282197#gid=1480282197";
+        const SHEET_ID = "1QgcgvB01L3O2J7dT8lVpojLfAogAO_1RRoVvG2X_CoM";
+        const SHEET_GID = "1480282197";
+        const GOOGLE_SHEET_CSV_BASE = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${SHEET_GID}`;
+        const GOOGLE_SHEET_EDIT_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit?gid=${SHEET_GID}#gid=${SHEET_GID}`;
 
-        // Fallback Default Data matching the screenshot exactly
+        // How often to silently re-sync with the sheet while the page stays open (ms)
+        const AUTO_SYNC_INTERVAL = 5 * 60 * 1000; // 5 minutes
+
+        // Fallback Default Data — used only if the sheet cannot be reached
         const FALLBACK_PROMPTS = [
             {
                 id: "049",
@@ -198,10 +290,15 @@
         let activeMode = "ALL";
         let activeTool = "ALL";
         let searchQuery = "";
+        let isSyncing = false;
+        let usingFallback = false;
 
         window.addEventListener('DOMContentLoaded', () => {
             initEventListeners();
             fetchGoogleSheetData();
+
+            // Keep the board in sync with the sheet without requiring a manual reload
+            setInterval(() => fetchGoogleSheetData({ silent: true }), AUTO_SYNC_INTERVAL);
         });
 
         // Initialize Filter & Search Listeners
@@ -229,6 +326,12 @@
                 activeTool = val;
                 renderCards();
             });
+
+            // Manual sync button
+            document.getElementById('syncNowBtn').addEventListener('click', () => {
+                if (isSyncing) return;
+                fetchGoogleSheetData();
+            });
         }
 
         // Helper to bind toggle styling to filter pills
@@ -239,12 +342,12 @@
             buttons.forEach(btn => {
                 btn.addEventListener('click', () => {
                     buttons.forEach(b => {
-                        b.classList.remove('active', 'bg-purple-50', 'text-purple-700', 'border-purple-300', 'font-semibold');
-                        b.classList.add('bg-gray-50', 'text-gray-600', 'border-gray-200');
+                        b.classList.remove('active', 'bg-navy-950', 'text-paper', 'border-navy-950');
+                        b.classList.add('bg-transparent', 'text-slate2', 'border-hairline');
                     });
 
-                    btn.classList.add('active', 'bg-purple-50', 'text-purple-700', 'border-purple-300', 'font-semibold');
-                    btn.classList.remove('bg-gray-50', 'text-gray-600', 'border-gray-200');
+                    btn.classList.add('active', 'bg-navy-950', 'text-paper', 'border-navy-950');
+                    btn.classList.remove('bg-transparent', 'text-slate2', 'border-hairline');
 
                     const value = btn.getAttribute('data-value');
                     onChangeCallback(value);
@@ -252,34 +355,75 @@
             });
         }
 
-        async function fetchGoogleSheetData() {
+        function setSyncingUI(syncing) {
+            isSyncing = syncing;
+            const btn = document.getElementById('syncNowBtn');
+            const icon = btn.querySelector('i');
+            if (syncing) {
+                icon.classList.add('fa-spin');
+                btn.classList.add('opacity-60', 'pointer-events-none');
+            } else {
+                icon.classList.remove('fa-spin');
+                btn.classList.remove('opacity-60', 'pointer-events-none');
+            }
+        }
+
+        function formatSyncTime(date) {
+            return date.toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false });
+        }
+
+        // options: { silent: true } suppresses the "loading" state during background auto-sync
+        async function fetchGoogleSheetData(options = {}) {
+            const { silent = false } = options;
             const statusEl = document.getElementById('dataStatus');
+
+            setSyncingUI(true);
+            if (!silent) {
+                statusEl.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> 同步 Google 試算表中...`;
+            }
+
             try {
-                const response = await fetch(GOOGLE_SHEET_CSV_URL);
-                if (!response.ok) throw new Error('Sheet network response not OK');
-                
+                // Cache-bust so we always read the latest published sheet, not a cached CSV
+                const url = `${GOOGLE_SHEET_CSV_BASE}&_ts=${Date.now()}`;
+                const response = await fetch(url, { cache: 'no-store' });
+                if (!response.ok) throw new Error(`Sheet responded with status ${response.status}`);
+
                 const csvText = await response.text();
-                
-                // Parse CSV using PapaParse
+
+                // A private / inaccessible sheet returns an HTML login page instead of CSV
+                if (csvText.trim().startsWith('<')) {
+                    throw new Error('Sheet is not publicly accessible (received HTML instead of CSV)');
+                }
+
                 Papa.parse(csvText, {
                     header: true,
                     skipEmptyLines: true,
                     complete: function(results) {
                         if (results.data && results.data.length > 0) {
                             parseSheetData(results.data);
-                            statusEl.innerHTML = `<i class="fa-solid fa-circle-check text-green-500"></i> Google Sheet 資料同步成功`;
+                            usingFallback = false;
+                            const now = new Date();
+                            statusEl.innerHTML = `<i class="fa-solid fa-circle-check text-brass-dark"></i> 已與 Google 試算表同步 · ${formatSyncTime(now)}`;
                         } else {
-                            useFallbackData();
+                            useFallbackData('試算表目前無資料');
                         }
+                        setSyncingUI(false);
                     },
                     error: function(err) {
                         console.warn("CSV parse error:", err);
-                        useFallbackData();
+                        useFallbackData('試算表格式無法解析');
+                        setSyncingUI(false);
                     }
                 });
             } catch (error) {
-                console.warn("Could not fetch Google Sheet, loading fallback data:", error);
-                useFallbackData();
+                console.warn("Could not fetch Google Sheet:", error);
+                // Don't clobber already-loaded live data with fallback data on a transient background failure
+                if (allPrompts.length === 0) {
+                    useFallbackData('無法連線至 Google 試算表');
+                } else {
+                    statusEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-600"></i> 同步失敗，顯示上次資料 · ${formatSyncTime(new Date())}`;
+                }
+                setSyncingUI(false);
             }
         }
 
@@ -293,11 +437,12 @@
                 const mode = row['模式'] || row['Mode'] || "AI 助理";
                 const toolsRaw = row['AI工具'] || row['AI Tool'] || row['Tools'] || "ChatGPT, Gemini AI";
                 const content = row['提示詞'] || row['Prompt'] || row['內容'] || row['Content'] || "";
+                const idRaw = row['編號'] || row['ID'] || row['No'] || row['No.'];
 
-                const tools = typeof toolsRaw === 'string' ? toolsRaw.split(/[,/]/).map(t => t.trim()) : [toolsRaw];
+                const tools = typeof toolsRaw === 'string' ? toolsRaw.split(/[,/、]/).map(t => t.trim()).filter(Boolean) : [toolsRaw];
 
                 return {
-                    id: String(index + 1).padStart(3, '0'),
+                    id: idRaw ? String(idRaw).trim() : String(index + 1).padStart(3, '0'),
                     category,
                     subCategory,
                     title,
@@ -308,16 +453,18 @@
             }).filter(p => p.title && p.content);
 
             if (allPrompts.length === 0) {
-                useFallbackData();
+                useFallbackData('試算表沒有符合格式的資料列');
             } else {
                 renderCards();
             }
         }
 
-        function useFallbackData() {
+        function useFallbackData(reason) {
             allPrompts = FALLBACK_PROMPTS;
+            usingFallback = true;
             const statusEl = document.getElementById('dataStatus');
-            statusEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-500"></i> 使用預設備用資料 (共 ${allPrompts.length} 筆)`;
+            const reasonText = reason ? `${reason}，` : '';
+            statusEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-600"></i> ${reasonText}使用預設備用資料（共 ${allPrompts.length} 筆）`;
             renderCards();
         }
 
@@ -355,67 +502,69 @@
 
             if (filtered.length === 0) {
                 grid.innerHTML = `
-                    <div class="col-span-full py-12 text-center text-gray-400 space-y-3">
-                        <i class="fa-solid fa-magnifying-glass-slash text-4xl"></i>
-                        <p class="text-base font-medium">沒有找到符合條件的提示詞</p>
-                        <p class="text-xs text-gray-400">嘗試調整搜尋關鍵字或篩選標籤</p>
+                    <div class="col-span-full py-16 text-center text-slate2 space-y-3 border border-dashed border-hairline">
+                        <i class="fa-solid fa-magnifying-glass-slash text-3xl text-brass-light"></i>
+                        <p class="font-display text-base text-navy-950">沒有找到符合條件的提示詞</p>
+                        <p class="text-xs text-slate2">嘗試調整搜尋關鍵字或篩選標籤</p>
                     </div>
                 `;
                 return;
             }
 
             // Render individual cards
-            filtered.forEach(item => {
+            filtered.forEach((item, i) => {
                 const card = document.createElement('div');
-                card.className = "bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all flex flex-col justify-between overflow-hidden relative group";
+                card.className = "card-enter bg-paper-card border border-hairline hover:border-brass shadow-sm hover:shadow-md transition-all flex overflow-hidden relative group";
+                card.style.animationDelay = `${Math.min(i, 12) * 25}ms`;
 
-                // Generate Tool Badges HTML
+                // Generate Tool Badges HTML — muted outline treatment
                 const toolsBadgesHtml = item.tools.map(tool => {
-                    let badgeBg = "bg-purple-100 text-purple-700";
-                    if (tool.includes("ChatGPT")) badgeBg = "bg-purple-100 text-purple-700";
-                    if (tool.includes("Gemini")) badgeBg = "bg-indigo-100 text-indigo-700";
-                    if (tool.includes("Claude")) badgeBg = "bg-purple-100 text-purple-800";
-                    return `<span class="${badgeBg} text-[11px] font-medium px-2.5 py-0.5 rounded-full">${escapeHtml(tool)}</span>`;
+                    return `<span class="border border-hairline text-slate2 text-[10px] font-label tracking-wide px-2 py-0.5">${escapeHtml(tool)}</span>`;
                 }).join(' ');
 
                 card.innerHTML = `
-                    <!-- Pink/Purple Top Line -->
-                    <div class="card-top-line w-full"></div>
+                    <!-- Case-file brass edge -->
+                    <div class="card-file-edge flex-shrink-0"></div>
 
-                    <div class="p-4 space-y-3 flex-grow flex flex-col">
-                        <!-- Badges Row -->
-                        <div class="flex flex-wrap gap-1.5 items-center">
-                            <span class="bg-gray-100 text-gray-600 text-[11px] font-medium px-2.5 py-0.5 rounded-full">${escapeHtml(item.category)}</span>
-                            <span class="bg-purple-100 text-purple-700 text-[11px] font-medium px-2.5 py-0.5 rounded-full">${escapeHtml(item.mode)}</span>
-                            ${toolsBadgesHtml}
+                    <div class="flex-1 flex flex-col justify-between min-w-0">
+                        <div class="p-4 space-y-3 flex-grow flex flex-col">
+                            <!-- Eyebrow row: sub-category + case number -->
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="font-label text-[10px] tracking-[0.15em] uppercase text-brass-dark">${escapeHtml(item.subCategory || '提示詞')}</span>
+                                <span class="font-display italic text-xs text-slate2 flex-shrink-0">No. ${escapeHtml(item.id)}</span>
+                            </div>
+
+                            <!-- Title -->
+                            <h3 class="font-display text-base font-semibold text-navy-950 leading-snug -mt-1">${escapeHtml(item.title)}</h3>
+
+                            <!-- Badges Row -->
+                            <div class="flex flex-wrap gap-1.5 items-center">
+                                <span class="border border-navy-900 text-navy-900 text-[10px] font-label tracking-wide px-2 py-0.5">${escapeHtml(item.category)}</span>
+                                <span class="border border-brass text-brass-dark text-[10px] font-label tracking-wide px-2 py-0.5">${escapeHtml(item.mode)}</span>
+                                ${toolsBadgesHtml}
+                            </div>
+
+                            <!-- Content Preview Box -->
+                            <div class="bg-paper border-l-2 border-brass-light pl-3 py-2 text-xs text-ink/80 whitespace-pre-line custom-scrollbar max-h-56 overflow-y-auto leading-relaxed flex-grow">
+                                ${escapeHtml(item.content)}
+                            </div>
                         </div>
 
-                        <!-- Subtitle & Title -->
-                        <div>
-                            <div class="text-[11px] text-gray-400 font-medium">${escapeHtml(item.subCategory || '提示詞')}</div>
-                            <h3 class="text-base font-bold text-gray-900 leading-snug">${escapeHtml(item.title)}</h3>
+                        <!-- Bottom Action Buttons -->
+                        <div class="p-4 pt-0 grid grid-cols-5 gap-2 items-center">
+                            <button onclick="copyPrompt(\`${escapeJsString(item.content)}\`)" 
+                                class="col-span-4 bg-navy-950 hover:bg-navy-800 active:bg-navy-900 text-paper text-xs font-medium py-2.5 px-3 flex items-center justify-center gap-1.5 transition-all">
+                                <i class="fa-solid fa-copy"></i>
+                                <span>複製 Prompt</span>
+                            </button>
+                            <a href="${GOOGLE_SHEET_EDIT_URL}" 
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                title="前往 Google 試算表編輯"
+                                class="col-span-1 border border-hairline hover:border-brass text-slate2 hover:text-brass-dark py-2.5 flex items-center justify-center transition-all">
+                                <i class="fa-solid fa-pen text-xs"></i>
+                            </a>
                         </div>
-
-                        <!-- Content Preview Box -->
-                        <div class="bg-gray-50 border-l-2 border-gray-300 rounded-r-lg p-3 text-xs text-gray-700 whitespace-pre-line custom-scrollbar max-h-56 overflow-y-auto font-sans leading-relaxed flex-grow">
-                            ${escapeHtml(item.content)}
-                        </div>
-                    </div>
-
-                    <!-- Bottom Action Buttons -->
-                    <div class="p-4 pt-0 grid grid-cols-5 gap-2 items-center">
-                        <button onclick="copyPrompt(\`${escapeJsString(item.content)}\`)" 
-                            class="col-span-4 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-xs font-semibold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-sm hover:shadow transition-all">
-                            <i class="fa-solid fa-copy"></i>
-                            <span>複製 Prompt</span>
-                        </button>
-                        <a href="${GOOGLE_SHEET_EDIT_URL}" 
-                            target="_blank" 
-                            rel="noopener noreferrer"
-                            title="前往 Google 試算表編輯"
-                            class="col-span-1 border border-gray-200 hover:bg-gray-50 hover:border-gray-300 text-gray-500 hover:text-indigo-600 py-2.5 rounded-xl flex items-center justify-center transition-all">
-                            <i class="fa-solid fa-pen text-xs"></i>
-                        </a>
                     </div>
                 `;
 
